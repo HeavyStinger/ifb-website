@@ -212,12 +212,33 @@ body:has(.nav__toggle[aria-expanded="true"]) .logo {
 }
 
 .site-header__actions {
-	display: none;
+	display: flex;
+	order: -1; /* the cart sits left of the menu button, until the full nav bar */
 	align-items: center;
 	justify-self: end;
 	gap: var(--space-2);
 }
 
+.site-header__actions .btn {
+	display: none;
+}
+
+.cart {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	color: inherit;
+	font-size: var(--fs-1);
+	transition: opacity 0.2s;
+}
+
+.cart:hover {
+	opacity: 0.75;
+}
+
+.cart:focus-visible,
 .nav__toggle:focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: 2px;
@@ -885,7 +906,11 @@ body:has(.nav__toggle[aria-expanded="true"]) {
 	}
 
 	.site-header__actions {
-		display: flex;
+		order: 0;
+	}
+
+	.site-header__actions .btn {
+		display: inline-flex;
 	}
 
 	.nav__toggle,
@@ -977,18 +1002,163 @@ body:has(.nav__toggle[aria-expanded="true"]) {
 
 /* Shop page */
 
+/* The menu font has a single weight, so a hairline stroke thickens the current page without faux bold */
 .nav__links a[aria-current="page"] {
+	-webkit-text-stroke: 0.4px currentColor;
 	text-decoration: underline;
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.4em;
 }
 
+/* The full nav bar uses the body font, which has a real semibold */
+@media (min-width: 1280px) {
+	.nav__links a[aria-current="page"] {
+		-webkit-text-stroke: 0;
+		font-weight: 600;
+	}
+}
+
 .shop {
-	counter-reset: shown;
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-6);
-	padding: calc(var(--header-h) + var(--space-6)) var(--edge) var(--section-gap);
+	padding: var(--header-h) 0 var(--section-gap);
+}
+
+/* The toolbar spans the full width; everything else keeps the gutter */
+.shop > :not(.shop__toolbar) {
+	margin-inline: var(--edge);
+}
+
+/* Sort on the left, filters on the right, joined to the header and staying under it on scroll.
+   No z-index, so the header's Shop dropdown can open over it. */
+.shop__toolbar {
+	position: sticky;
+	top: var(--header-h);
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-3);
+	height: 4rem;
+	padding-inline: var(--edge);
+	background: #fff;
+	border-block: 1px solid #e3e1dd;
+}
+
+.sort {
+	position: relative;
+	display: flex;
+}
+
+.sort__text,
+.filter__button {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+	font-size: var(--fs-minus-half);
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+/* Marks that a sort other than the default is on */
+.sort__dot {
+	display: none;
+	width: 0.375rem;
+	height: 0.375rem;
+	border-radius: 50%;
+	background: #111;
+}
+
+.sort.is-active .sort__dot {
+	display: block;
+}
+
+/* 16px stops iOS zooming in when the select is focused */
+.sort__select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	font-family: inherit;
+	font-size: 1rem;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.filter {
+	position: relative;
+	display: flex;
+}
+
+.filter__button {
+	list-style: none;
+	cursor: pointer;
+}
+
+.filter__button .bi {
+	font-size: var(--fs-1);
+}
+
+.filter__button::-webkit-details-marker {
+	display: none;
+}
+
+.sort:focus-within,
+.filter__button:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: -0.5rem;
+}
+
+.filter__panel {
+	position: absolute;
+	top: 100%;
+	right: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	width: min(17rem, 80vw);
+	padding: var(--space-4);
+	background: #fff;
+	border: 1px solid #e3e1dd;
+}
+
+.filter__group {
+	display: grid;
+	gap: var(--space-2);
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.filter__group legend {
+	margin-bottom: var(--space-2);
+	padding: 0;
+	font-family: var(--font-display);
+	font-size: var(--fs-1);
+}
+
+.filter__option {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	cursor: pointer;
+}
+
+.filter__option input {
+	width: 1.125rem;
+	height: 1.125rem;
+	margin: 0;
+	accent-color: #111;
+}
+
+/* .text-link is made for anchors, so the button needs its own box reset */
+.filter__clear {
+	align-self: flex-start;
+	padding: 0 0 0.4em;
+	border-width: 0 0 1px;
+	background: none;
+	font-family: inherit;
+	cursor: pointer;
 }
 
 .browse {
@@ -1050,10 +1220,7 @@ body:has(.nav__toggle[aria-expanded="true"]) {
 	display: none;
 }
 
-/* The count sits after the list in the source (so the counter has seen every visible product)
-	 and is moved above it with order */
 .shop__count {
-	order: 1;
 	margin: 0;
 	font-size: var(--fs-minus-half);
 	letter-spacing: 0.1em;
@@ -1061,22 +1228,18 @@ body:has(.nav__toggle[aria-expanded="true"]) {
 	color: var(--ink-soft);
 }
 
-.shop__count::before {
-	content: counter(shown) " products";
+.shop__empty {
+	margin: 0;
+	color: var(--ink-soft);
 }
 
 .shop__list {
-	order: 2;
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
 	gap: var(--space-7) var(--space-4);
 	margin: 0;
 	padding: 0;
 	list-style: none;
-}
-
-.product {
-	counter-increment: shown;
 }
 
 .product__card {

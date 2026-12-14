@@ -58,10 +58,46 @@
 
 		<div class="site-header__actions">
 			<a class="btn btn--secondary" href="contact.html">Contact Us</a>
+			<a class="cart" href="shop.html">
+				<i class="bi bi-cart3" aria-hidden="true"></i>
+				<span class="sr-only">Shop</span>
+			</a>
 		</div>
 	</header>
 
 	<main class="shop">
+		<div class="shop__toolbar">
+			<!-- The select sits invisibly over the label, so phones still open their own picker -->
+			<div class="sort">
+				<span class="sort__text" aria-hidden="true">
+					Sort by
+					<span class="sort__dot"></span>
+					<i class="bi bi-chevron-down"></i>
+				</span>
+				<select class="sort__select" id="sort" aria-label="Sort by">
+					<option value="featured">Featured</option>
+					<option value="price-low">Price: low to high</option>
+					<option value="price-high">Price: high to low</option>
+					<option value="name">Name: A to Z</option>
+				</select>
+			</div>
+
+			<details class="filter">
+				<summary class="filter__button">
+					<span>Filters<span class="filter__selected"></span></span>
+					<i class="bi bi-filter" aria-hidden="true"></i>
+				</summary>
+				<div class="filter__panel">
+					<fieldset class="filter__group">
+						<legend>Price</legend>
+						<label class="filter__option"><input type="checkbox" name="price" data-min="0" data-max="500"> Under $500</label>
+						<label class="filter__option"><input type="checkbox" name="price" data-min="500" data-max="1000"> $500 to $999</label>
+						<label class="filter__option"><input type="checkbox" name="price" data-min="1000" data-max="Infinity"> $1,000 and over</label>
+					</fieldset>
+					<button class="text-link filter__clear" type="button">Clear filter</button>
+				</div>
+			</details>
+		</div>
 
 		<h1 class="section-title">All Products</h1>
 
@@ -105,6 +141,8 @@
 				</li>
 			</ul>
 		</fieldset>
+
+		<p class="shop__count" aria-live="polite">13 products</p>
 
 		<!-- Product pages are not built yet, so the cards are not links -->
 		<ul class="shop__list">
@@ -227,7 +265,7 @@
 				</li>
 		</ul>
 
-		<p class="shop__count"></p>
+		<p class="shop__empty" hidden>No products match these filters.</p>
 	</main>
 
 	<footer class="site-footer">
