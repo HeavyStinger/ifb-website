@@ -224,11 +224,16 @@ body:has(.nav__toggle[aria-expanded="true"]) .logo {
 }
 
 .cart {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	width: 2.5rem;
 	height: 2.5rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
 	color: inherit;
 	font-size: var(--fs-1);
 	transition: opacity 0.2s;
@@ -236,6 +241,28 @@ body:has(.nav__toggle[aria-expanded="true"]) .logo {
 
 .cart:hover {
 	opacity: 0.75;
+}
+
+/* Item count on the cart, inverted to suit the dark hero and the white header */
+.cart__count {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 1.25rem;
+	height: 1.25rem;
+	border-radius: 50%;
+	background: #fff;
+	color: #111;
+	font-family: var(--font-body);
+	font-size: var(--fs-minus-half);
+	font-weight: 600;
+	line-height: 1.25rem;
+	text-align: center;
+}
+
+.is-scrolled .cart__count {
+	background: #111;
+	color: #fff;
 }
 
 .cart:focus-visible,
@@ -1044,12 +1071,13 @@ body:has(.nav__toggle[aria-expanded="true"]) {
 	border-block: 1px solid #e3e1dd;
 }
 
-.sort {
+.sort,
+.filter {
 	position: relative;
 	display: flex;
 }
 
-.sort__text,
+.sort__button,
 .filter__button {
 	display: flex;
 	align-items: center;
@@ -1059,6 +1087,28 @@ body:has(.nav__toggle[aria-expanded="true"]) {
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	white-space: nowrap;
+	list-style: none;
+	cursor: pointer;
+}
+
+.sort__button::-webkit-details-marker,
+.filter__button::-webkit-details-marker {
+	display: none;
+}
+
+.filter__button .bi {
+	font-size: var(--fs-1);
+}
+
+/* A ring for keyboard users only; clicking does not leave a box behind */
+.sort__button:focus-visible,
+.filter__button:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: -0.5rem;
+}
+
+.sort[open] .bi-chevron-down {
+	transform: rotate(180deg);
 }
 
 /* Marks that a sort other than the default is on */
@@ -1074,52 +1124,57 @@ body:has(.nav__toggle[aria-expanded="true"]) {
 	display: block;
 }
 
-/* 16px stops iOS zooming in when the select is focused */
-.sort__select {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	font-family: inherit;
-	font-size: 1rem;
-	opacity: 0;
-	cursor: pointer;
-}
-
-.filter {
-	position: relative;
-	display: flex;
-}
-
-.filter__button {
-	list-style: none;
-	cursor: pointer;
-}
-
-.filter__button .bi {
-	font-size: var(--fs-1);
-}
-
-.filter__button::-webkit-details-marker {
-	display: none;
-}
-
-.sort:focus-within,
-.filter__button:focus-visible {
-	outline: 2px solid var(--ink);
-	outline-offset: -0.5rem;
-}
-
+.sort__panel,
 .filter__panel {
 	position: absolute;
 	top: 100%;
+	background: #fff;
+	border: 1px solid #e3e1dd;
+}
+
+.sort__panel {
+	left: 0;
+	width: 16rem;
+	padding-block: var(--space-1);
+}
+
+.filter__panel {
 	right: 0;
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-3);
 	width: min(17rem, 80vw);
 	padding: var(--space-4);
-	background: #fff;
-	border: 1px solid #e3e1dd;
+}
+
+.sort__option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding: var(--space-2) var(--space-3);
+	cursor: pointer;
+}
+
+.sort__option:hover {
+	background: #f2f0ed;
+}
+
+.sort__option:has(input:checked) {
+	font-weight: 600;
+}
+
+.sort__option:has(input:focus-visible) {
+	outline: 2px solid var(--ink);
+	outline-offset: -2px;
+}
+
+.sort__option .bi {
+	visibility: hidden;
+}
+
+.sort__option:has(input:checked) .bi {
+	visibility: visible;
 }
 
 .filter__group {
@@ -1145,6 +1200,7 @@ body:has(.nav__toggle[aria-expanded="true"]) {
 }
 
 .filter__option input {
+	cursor: pointer;
 	width: 1.125rem;
 	height: 1.125rem;
 	margin: 0;
@@ -1899,5 +1955,245 @@ textarea.field__control {
 
 	.page--compact .faq {
 		gap: var(--space-7);
+	}
+}
+
+/* Add to cart and the cart drawer */
+
+.product__add {
+	margin-top: var(--space-3);
+	padding: 1em 1.4em;
+	border: 0;
+	font-family: inherit;
+	font-size: var(--fs-minus-half);
+	cursor: pointer;
+}
+
+/* Keeps the scrollbar's space while scrolling is locked, so the page does not shift sideways */
+html {
+	scrollbar-gutter: stable;
+}
+
+body:has(.cart-drawer[open]) {
+	overflow: hidden;
+}
+
+.product__add[aria-disabled="true"] {
+	background: #d8d6d2;
+	color: #45454b;
+	cursor: default;
+}
+
+.toast {
+	position: fixed;
+	bottom: var(--space-3);
+	left: 50%;
+	z-index: 3;
+	margin: 0;
+	padding: var(--space-2) var(--space-3);
+	background: #111;
+	color: #fff;
+	white-space: nowrap;
+	transform: translate(-50%, 1rem);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.toast.is-visible {
+	transform: translate(-50%, 0);
+	opacity: 1;
+	visibility: visible;
+}
+
+.cart-drawer {
+	width: min(26rem, 100%);
+	height: 100%;
+	max-height: 100%;
+	margin: 0 0 0 auto;
+	padding: 0;
+	border: 0;
+	background: #fff;
+	color: #111;
+}
+
+.cart-drawer::backdrop {
+	background: rgba(0, 0, 0, 0.45);
+}
+
+.cart-drawer__inner {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	min-height: 100%;
+	padding: var(--space-4);
+}
+
+.cart-drawer__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.cart-drawer__title {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: var(--fs-1);
+	font-weight: 400;
+}
+
+.cart-drawer__close,
+.cart-item__quantity button,
+.cart-item__remove {
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.cart-drawer__close {
+	width: 2.5rem;
+	height: 2.5rem;
+}
+
+.cart-drawer__empty p {
+	margin-top: 0;
+}
+
+.cart-drawer__list {
+	display: grid;
+	gap: var(--space-3);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cart-item {
+	display: grid;
+	grid-template-columns: 5rem 1fr auto;
+	gap: var(--space-2);
+	align-items: start;
+}
+
+.cart-item__image {
+	width: 5rem;
+	height: 5rem;
+	object-fit: cover;
+}
+
+.cart-item p {
+	margin: 0 0 var(--space-1);
+}
+
+.cart-item__price {
+	color: #55555c;
+	font-size: var(--fs-minus-half);
+}
+
+.cart-item__quantity {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+}
+
+.cart-item__quantity button {
+	width: 2.25rem;
+	height: 2.25rem;
+	border: 1px solid #b9b5ae;
+}
+
+.cart-item__quantity button:hover,
+.cart-item__quantity button:focus-visible {
+	border-color: #111;
+}
+
+.cart-item__quantity span {
+	min-width: 2rem;
+	text-align: center;
+}
+
+.cart-item__remove {
+	padding: 0;
+	font-size: var(--fs-minus-half);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.cart-drawer__foot {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	margin-top: auto;
+	padding-top: var(--space-3);
+	border-top: 1px solid #e3e1dd;
+}
+
+.cart-drawer__total {
+	display: flex;
+	justify-content: space-between;
+	margin: 0;
+	font-weight: 600;
+}
+
+.cart-drawer__checkout {
+	border: 0;
+	font-family: inherit;
+	font-size: inherit;
+	cursor: pointer;
+}
+
+/* display on the footer would otherwise beat the hidden attribute */
+.cart-drawer__foot[hidden] {
+	display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.toast {
+		transition: opacity 0.3s, transform 0.3s, visibility 0s 0.3s;
+	}
+
+	.toast.is-visible {
+		transition: opacity 0.3s, transform 0.3s;
+	}
+
+	.cart-drawer[open] {
+		animation: slide-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.cart-drawer[open]::backdrop {
+		animation: fade-in 0.35s ease-out;
+	}
+
+	.cart-drawer.is-closing {
+		animation: slide-out 0.25s ease-in forwards;
+	}
+
+	.cart-drawer.is-closing::backdrop {
+		animation: fade-out 0.25s ease-in forwards;
+	}
+}
+
+@keyframes slide-in {
+	from {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes slide-out {
+	to {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes fade-out {
+	to {
+		opacity: 0;
 	}
 }

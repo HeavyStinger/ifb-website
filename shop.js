@@ -26,7 +26,8 @@ filters.forEach((radio) => {
 
 const list = document.querySelector('.shop__list');
 const featuredOrder = [...list.children];
-const sortSelect = document.querySelector('#sort');
+const sortMenu = document.querySelector('.sort');
+const sortOptions = document.querySelectorAll('input[name="sort"]');
 const filterMenu = document.querySelector('.filter');
 const priceBoxes = [...document.querySelectorAll('input[name="price"]')];
 const selectedCount = document.querySelector('.filter__selected');
@@ -43,8 +44,8 @@ const comparisons = {
 };
 
 function sortProducts() {
-	const compare = comparisons[sortSelect.value];
-	sortSelect.closest('.sort').classList.toggle('is-active', Boolean(compare));
+	const compare = comparisons[[...sortOptions].find((option) => option.checked).value];
+	sortMenu.classList.toggle('is-active', Boolean(compare));
 	list.append(...(compare ? [...featuredOrder].sort(compare) : featuredOrder));
 }
 
@@ -67,7 +68,7 @@ function filterProducts() {
 	selectedCount.textContent = ranges.length ? ` (${ranges.length})` : '';
 }
 
-sortSelect.addEventListener('change', sortProducts);
+sortOptions.forEach((option) => option.addEventListener('change', sortProducts));
 priceBoxes.forEach((box) => box.addEventListener('change', filterProducts));
 filters.forEach((radio) => radio.addEventListener('change', filterProducts));
 
@@ -78,14 +79,31 @@ document.querySelector('.filter__clear').addEventListener('click', () => {
 	filterProducts();
 });
 
-// The filter panel closes on a click outside it or on Escape
+// Both toolbar menus close on a click outside them or on Escape
+const menus = [sortMenu, filterMenu];
+function closeMenu(menu) {
+	menu.open = false;
+	menu.querySelector('summary').focus();
+}
+
 document.addEventListener('click', (event) => {
-	if (!filterMenu.contains(event.target)) filterMenu.open = false;
+	menus.forEach((menu) => {
+		if (!menu.contains(event.target)) menu.open = false;
+	});
 });
-filterMenu.addEventListener('keydown', (event) => {
-	if (event.key !== 'Escape') return;
-	filterMenu.open = false;
-	filterMenu.querySelector('summary').focus();
+menus.forEach((menu) => {
+	menu.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape') closeMenu(menu);
+	});
+});
+
+// Picking a sort closes its menu. Arrow keys also "click" the radio, so only clicks on the
+// label itself or the Enter key close it, leaving the arrows free to move between options.
+sortMenu.addEventListener('click', (event) => {
+	if (event.target.closest('label') && event.target.tagName !== 'INPUT') sortMenu.open = false;
+});
+sortMenu.addEventListener('keydown', (event) => {
+	if (event.key === 'Enter' && event.target.name === 'sort') closeMenu(sortMenu);
 });
 
 // The browser may restore the form after going back, so apply whatever is selected
